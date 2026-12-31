@@ -14,9 +14,13 @@ Redes de segurança, caso o webhook não chegue:
 
 ## Segurança do webhook
 
-Cada entrega é validada duas vezes, como recomenda a [documentação](https://docs.abacatepay.com/pages/webhooks/security):
+O plugin aceita os dois formatos de entrega da AbacatePay e reconhece qual é pelos headers. O secret é o das configurações, gerado automaticamente.
 
-- o `webhookSecret` da query string precisa ser igual ao secret das configurações (gerado automaticamente);
+**Standard Webhooks** (webhooks criados a partir de 01/03/2027): o `webhook-signature` precisa ser o HMAC-SHA256 de `{webhook-id}.{webhook-timestamp}.{corpo bruto}` calculado com o secret, e o `webhook-timestamp` precisa ter no máximo 5 minutos.
+
+**Formato antigo** (webhooks criados antes disso), validado duas vezes, como recomenda a [documentação](https://docs.abacatepay.com/pages/webhooks/security):
+
+- o `webhookSecret` da query string precisa ser igual ao secret das configurações;
 - o `X-Webhook-Signature` precisa ser o HMAC-SHA256 em base64 do corpo bruto, calculado com a chave pública da AbacatePay.
 
 Além disso, o pedido é localizado pelo `metadata.wcOrderId` e a cobrança do evento precisa ser uma das cobranças registradas naquele pedido. O valor pago precisa ser igual ao total do pedido; se for diferente, o pedido vai para "Aguardando" com uma nota. Os handlers são idempotentes, então as retentativas da AbacatePay não duplicam nada.
@@ -74,7 +78,7 @@ languages/                                .pot e tradução pt_BR
 
 - `abacatepay_wc_pix_charge_data` (filter): dados enviados em `data` ao criar a cobrança. Por exemplo, para adicionar `ensureSameTaxId` ou `utm`.
 - `abacatepay_wc_api_url` (filter): URL base da API.
-- `abacatepay_wc_webhook_signature_key` (filter): chave usada para validar o HMAC.
+- `abacatepay_wc_webhook_signature_key` (filter): chave usada para validar o HMAC do formato antigo.
 - `abacatepay_wc_pix_icon` (filter): ícone exibido no checkout.
 - `abacatepay_wc_card_charge_data` (filter): dados enviados em `data` na cobrança do cartão.
 - `abacatepay_wc_card_icon` (filter): ícone do cartão no checkout.
